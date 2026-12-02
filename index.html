@@ -2004,10 +2004,23 @@ chooseEyewear('ordinary');
 <script>
 (function(){
  'use strict';
+
+ /* ================= ICE SERVERS: Metered TURN relay (keep identical in both pages) ================= */
+ var iceServers=[
+  {urls:'stun:stun.relay.metered.ca:80'},
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'turn:global.relay.metered.ca:80',username:'5239df8bbf971c45c0b03766',credential:'v0YkC24C3y5nNNe7'},
+  {urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'5239df8bbf971c45c0b03766',credential:'v0YkC24C3y5nNNe7'},
+  {urls:'turn:global.relay.metered.ca:443',username:'5239df8bbf971c45c0b03766',credential:'v0YkC24C3y5nNNe7'},
+  {urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'5239df8bbf971c45c0b03766',credential:'v0YkC24C3y5nNNe7'}
+ ];
+ var PEER_OPTS={debug:0,config:{iceServers:iceServers,iceCandidatePoolSize:4}};
+ /* ============================================================================================= */
+
  var mask=document.getElementById('classroomMask'), form=document.getElementById('classroomForm');
  var room=document.getElementById('classroomRoom'), status=document.getElementById('classroomResult');
  var send=document.getElementById('classroomSend'), peer=null, conn=null, timeout=null;
- function close(){mask.hidden=true;if(conn){conn.close();conn=null;}if(peer){peer.destroy();peer=null;}send.disabled=false;}
+ function close(){mask.hidden=true;clearTimeout(timeout);if(conn){conn.close();conn=null;}if(peer){peer.destroy();peer=null;}send.disabled=false;}
  document.getElementById('classroomSubmitOpen').addEventListener('click',function(){mask.hidden=false;status.textContent='You can continue editing after submitting.';room.focus();});
  document.getElementById('classroomCancel').addEventListener('click',close);
  mask.addEventListener('click',function(e){if(e.target===mask)close();});
@@ -2023,7 +2036,7 @@ chooseEyewear('ordinary');
   room.value=code;send.disabled=true;report('Connecting to the smartboard…');
   if(peer){peer.destroy();peer=null;conn=null;}
   try{
-   peer=new Peer(undefined,{debug:0});
+   peer=new Peer(undefined,PEER_OPTS);
    peer.on('open',function(){
     conn=peer.connect('eyewear-class-'+code.toLowerCase(),{reliable:true});
     conn.on('open',function(){
