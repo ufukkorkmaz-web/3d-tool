@@ -737,7 +737,7 @@ body:not(.company-launch-active) #companyLaunch{display:none!important}
     </section>
 
     <section class="panel" aria-labelledby="h-look">
-      <div class="preview-heading"><h2 id="h-look">🧊 2. See it in 3D</h2><button type="button" id="classroomSubmitOpen" class="chip submit-glow" title="Send your finished 3D glasses to the classroom smartboard">📡 Submit to Smartboard <span aria-hidden="true">↗</span></button></div>
+      <div class="preview-heading"><h2 id="h-look">🧊 2. See it in 3D</h2><div class="preview-actions"><button type="button" id="downloadPng" class="chip" title="Save your design as a PNG picture">⬇ Download PNG</button><button type="button" id="classroomSubmitOpen" class="chip submit-glow" title="Send your finished 3D glasses to the classroom smartboard">📡 Submit to Smartboard <span aria-hidden="true">↗</span></button></div></div>
 
        <p class="hint">Your drawing appears on the eyewear in 3D. Drag to rotate, scroll to zoom.</p>
        <span id="modeHint" hidden></span>
@@ -1737,18 +1737,19 @@ $('studioImport').addEventListener('change',function(){var f=this.files&&this.fi
  f.text().then(function(t){applyDesign(JSON.parse(t));}).catch(function(){setSaveStatus('Cannot open this JSON design.');});
 });
 $('studioExport').addEventListener('click',function(){
- if(!renderer){setSaveStatus('3D preview is unavailable.');return;}
+ if(!renderer){setSaveStatus('3D preview is unavailable.');setStatus('The 3D preview is unavailable, so the PNG could not be made.');return;}
  renderer.render(scene,camera);
  var cv=document.createElement('canvas');cv.width=1200;cv.height=670;var c=cv.getContext('2d');
  c.fillStyle='#f6f0fb';c.fillRect(0,0,1200,670);
- c.fillStyle='#413052';c.font='bold 34px sans-serif';c.fillText(designData().name.slice(0,40),35,48);
+ c.fillStyle='#413052';c.font='bold 34px sans-serif';var pngTitle=(document.getElementById('companyName').value.trim()||designData().name).slice(0,40);c.fillText(pngTitle,35,48);
  c.fillStyle='#ffffff';c.fillRect(30,80,550,550);c.drawImage(paper,35,85,540,540);
  c.fillStyle='#e9e4f6';c.fillRect(620,80,550,550);
- try{c.drawImage(renderer.domElement,620,80,550,550);}catch(e){setSaveStatus('Cannot capture 3D view.');return;}
+ try{c.drawImage(renderer.domElement,620,80,550,550);}catch(e){setSaveStatus('Cannot capture 3D view.');setStatus('Could not capture the 3D view. Try again.');return;}
  c.fillStyle='#5b4b70';c.font='20px sans-serif';c.fillText('2D artwork',40,653);c.fillText('3D design',630,653);
- cv.toBlob(function(blob){if(blob){downloadBlob(blob,'eyewear-showcase.png');setSaveStatus('Showcase PNG downloaded.');}},'image/png');
+ cv.toBlob(function(blob){if(blob){var slug=pngTitle.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'eyewear';downloadBlob(blob,slug+'-design.png');setSaveStatus('Showcase PNG downloaded.');setStatus('✓ PNG saved to your Downloads folder.');}else{setStatus('Could not create the PNG. Try again.');}},'image/png');
 });
 renderGallery();
+$('downloadPng').addEventListener('click',function(){$('studioExport').click();});
 
 setMode('puffy');
 chooseEyewear('ordinary');
@@ -1953,6 +1954,9 @@ chooseEyewear('ordinary');
 /* The classroom action lives beside the 3D preview title, never in the top strip. */
 .preview-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;flex:none}
 .preview-heading h2{flex:0 1 auto;min-width:0}
+.preview-heading{flex-wrap:wrap}
+.preview-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+#downloadPng{white-space:nowrap;min-height:37px;font-size:12px!important;font-weight:800!important}
 #classroomSubmitOpen.submit-glow{
  flex:0 0 auto;white-space:nowrap;min-height:37px;padding:7px 13px!important;
  border-radius:13px!important;border:1px solid #ffc5e9!important;
@@ -1968,7 +1972,7 @@ chooseEyewear('ordinary');
  0%,100%{box-shadow:0 0 0 2px rgba(239,128,206,.20),0 0 11px rgba(238,100,202,.48),0 0 21px rgba(165,111,250,.28)}
  50%{box-shadow:0 0 0 4px rgba(239,128,206,.36),0 0 23px rgba(238,100,202,.86),0 0 40px rgba(165,111,250,.60)}
 }
-@media(max-width:430px){#classroomSubmitOpen.submit-glow{font-size:10px!important;padding:7px 8px!important;min-height:34px}.preview-heading{gap:4px}.preview-heading h2{font-size:14px!important}}
+@media(max-width:430px){#downloadPng{font-size:10px!important;padding:7px 8px!important;min-height:34px}#classroomSubmitOpen.submit-glow{font-size:10px!important;padding:7px 8px!important;min-height:34px}.preview-heading{gap:4px}.preview-heading h2{font-size:14px!important}}
 @media(prefers-reduced-motion:reduce){#classroomSubmitOpen.submit-glow{animation:none!important}}
 @media(forced-colors:active){#classroomSubmitOpen.submit-glow{border:2px solid ButtonText!important;box-shadow:none!important}}
 </style>
